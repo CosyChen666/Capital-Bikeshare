@@ -1,0 +1,27 @@
+{
+  "total_dates": 365,
+  "ranked_dates": 96,
+  "cards": 98,
+  "category_counts": {
+    "storm_record": 5,
+    "station_cue": 24,
+    "recurring_gap": 23,
+    "unresolved": 19,
+    "official_context": 27
+  },
+  "cards_with_a_public_source": 56,
+  "cards_with_official_context": 28,
+  "cards_with_station_cues": 32,
+  "station_valid_days": {
+    "precipitation_mm": 365,
+    "snowfall_mm": 365,
+    "snow_depth_mm": 351,
+    "peak_5s_wind_ms": 363
+  },
+  "station_screening_thresholds": {
+    "precipitation_mm": 12.7,
+    "snowfall_mm": 1,
+    "snow_depth_mm": 25,
+    "peak_5s_wind_ms": 15.6
+  }
+}

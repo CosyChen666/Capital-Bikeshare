@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods and findings | Capital Bikeshare</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <main class="frame report">
+    <nav class="report-nav"><a href="index.html">Main dashboard</a></nav>
+    <article class="surface">
+      <p class="eyebrow">MDS5117 · DATA VISUALIZATION GROUP PROJECT</p>
+      <h1>Daily ridership and unusual dates</h1>
+      <p class="subtitle muted">Capital Bikeshare, 2024–2025</p>
+      <h2>Study scope</h2>
+      <p>The outcome is the systemwide count of unique recorded ride starts on each local date in America/New_York. The analysis covers 12,776,829 starts across 731 days. We use a daily view to compare seasonal patterns, discuss the association with observed weather, and investigate unusually large model gaps.</p>
+
+      <h2>Year-to-year changes</h2>
+      <p>March had the largest increase in the daily mean, up about 6,120 rides (+43.4%). The daily mean was lower in September through December 2025 than in those same months in 2024. The weekday view separates member and casual means so the reader can compare the composition of those totals.</p>
+      <p>The matched comparison retains 150 one-to-one cross-year pairs. We restrict pairs to the same month, weekend category and federal holiday flag. Differences are at most 2 °C, 10 percentage points of relative humidity and 1 m/s of wind. We maximize pair count and then minimize total weather distance. The matched dates averaged 18,082 rides in 2024 and 19,912 in 2025, a 10.1% increase within the retained sample.</p>
+
+      <h2>Daily reference values</h2>
+      <p>We compared ridge, Poisson, additive spline and gradient boosting with five expanding-window splits in 2024. We selected a common model family and tuning value by averaging the validation MAE of the two input variants. Additive spline regression with ridge penalty α = 1 had the lowest paired validation MAE, 3,354 rides. Both variants were then refit on all 366 dates in 2024.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Reference</th><th scope="col">Inputs</th><th scope="col" class="num">2025 MAE</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Time only</th><td>Weekday, federal holiday and annual seasonality</td><td class="num">3,958</td></tr>
+          <tr><th scope="row">Time + weather</th><td>Calendar inputs plus daily mean temperature, relative humidity and wind speed</td><td class="num">3,596</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:.65rem">Across 365 dates, the mean absolute error fell by 9.2%. The weather reference came closer on 203 days and moved farther away on 162. The models use observed weather for retrospective review. The 2025 dates were previously explored in Assignment 3 and were held out of this model selection.</p>
+      <p>The gap is observed rides minus reference rides. The calendar uses a shared symmetric scale. Monthly and annual ranks use the absolute gap. The two sets of ranks and the largest changes after adding weather identify 98 dates to investigate. These ranks indicate review priority.</p>
+
+      <h2>Investigating the gaps</h2>
+      <p>We checked eligible District NOAA Storm Events excerpts against the source record and reviewed supplementary NOAA GHCN-Daily airport observations, official schedules and travel reports. The archived DeepSeek run assisted excerpt selection and Python checked citations. The published findings were written after reviewing the underlying sources. We used the new sources during investigation, after calculating both model references.</p>
+      <p>Of the 98 cards, 56 contain a public source, 23 have recurring same-direction gaps without a qualifying external lead, and 19 are unresolved. A schedule, a station observation and a recurring model gap each support different kinds of inference. Systemwide daily counts leave the causal link uncertain.</p>
+      <ul>
+        <li><strong>January 6.</strong> A winter storm is a plausible disruption. The signed gap changed from −7,289 to −95 rides. <a href="investigations/cards/2025-01-06.html">Read the January 6 card</a>.</li>
+        <li><strong>March 29.</strong> Peak bloom, the kite festival schedule and high Metro ridership suggest strong visitor travel. The weather gap was still +14,738 rides. <a href="investigations/cards/2025-03-29.html">Read the March 29 card</a>.</li>
+        <li><strong>December 24.</strong> Federal agency closures were missing from the calendar flag. Reduced commuting is a plausible lead for the −8,843 weather gap. <a href="investigations/cards/2025-12-24.html">Read the December 24 card</a>.</li>
+        <li><strong>August 1.</strong> The weather gap was +5,746 rides. The sources checked did not support a strong explanation. <a href="investigations/cards/2025-08-01.html">Read the August 1 card</a>.</li>
+      </ul>
+      <h2>Data sources</h2>
+      <ul>
+        <li><a href="https://capitalbikeshare.com/system-data">Capital Bikeshare system data</a></li>
+        <li><a href="https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly">NOAA Global Historical Climatology Network Hourly</a></li>
+        <li><a href="https://www.ncei.noaa.gov/access/storm-events-database/">NOAA Storm Events Database</a></li>
+        <li><a href="investigations/method.html">Investigation methods, NOAA GHCN-Daily extract and official source register</a></li>
+      </ul>
+    </article>
+  </main>
+</body>
+</html>

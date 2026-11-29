@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily ride investigations | Capital Bikeshare</title><style>
+:root{color-scheme:light;--ink:#20272d;--muted:#4d5b64;--paper:#fcfbf7;--rule:#cbd0cb;
+--blue:#215473;--rust:#8b4725;--soft:#ecf0ed;--mark:#f1eee2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);
+font:16px/1.52 'Segoe UI',system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 28px 48px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.16;margin:0 0 .5em}h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:500}
+h2{font-size:1.52rem}h3{font-size:1.13rem}p{margin:0 0 .75em}header{border-top:5px solid var(--ink);padding-top:14px}
+nav,.small{font-size:.86rem}p.small{color:var(--muted)}a{color:var(--blue);text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}a:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-bottom:24px}nav div{display:flex;gap:16px}
+.kicker{text-transform:uppercase;letter-spacing:.09em;font-size:.77rem;font-weight:650;color:var(--muted);margin-bottom:7px}
+.lede{max-width:72ch;color:var(--muted);font-size:1.02rem}.statline{display:grid;grid-template-columns:repeat(4,1fr);
+border-block:1px solid var(--rule);margin:24px 0 28px}.stat{padding:12px 14px;border-right:1px solid var(--rule)}
+.stat:first-child{padding-left:0}.stat:last-child{border-right:0}.stat dt{font-size:.84rem;color:var(--muted)}
+.stat dd{margin:0;font:1.75rem/1.25 Georgia,serif;font-variant-numeric:tabular-nums}.stat dd small{font:500 .83rem 'Segoe UI',sans-serif}
+section{margin:25px 0}article{padding:18px 0;border-top:1px solid var(--rule)}.note{padding:16px 18px;background:var(--soft);border-left:4px solid var(--blue)}
+.tag{display:inline-block;border:1px solid var(--rule);padding:2px 7px;font-size:.78rem;white-space:normal;line-height:1.5}
+.tag.storm_record,.tag.official_context{border-color:#8fa7ad;background:#edf3f3}.tag.station_cue{background:#f2efe2}
+.tag.recurring_gap{border-color:#a8a7bf;background:#eeedf4}.tag.unresolved{background:#f0eeea;color:#49463f}
+.hint{margin-top:6px;color:var(--muted);font-size:.85rem}.finding{font-size:1.09rem;max-width:76ch}.finding:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;align-items:start}.grid section{margin-top:3px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;margin:16px 0 8px;align-items:flex-end}.filters label{font-size:.84rem;font-weight:600}
+select{display:block;font:inherit;font-size:.94rem;color:var(--ink);border:1px solid var(--rule);border-radius:0;background:#fff;margin-top:5px;padding:7px 9px;max-width:100%}
+.scroll{overflow:auto}.scroll:focus-visible{outline:2px solid var(--blue)}table{border-collapse:collapse;width:100%;font-size:.9rem}
+caption{text-align:left;font-size:.82rem;color:var(--muted);padding:3px 0 8px}th{text-align:left;color:var(--muted);font-size:.8rem;font-weight:650}
+th,td{padding:9px 11px;border-bottom:1px solid var(--rule);vertical-align:top}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover,.chosen{background:#eef2ee}.date{white-space:nowrap}.detail{margin-top:3px;display:inline-block;font-size:.8rem}
+.positive{color:var(--blue)}.negative{color:var(--rust)}.near{color:var(--muted)}
+.calgrid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:14px 21px}
+.month{border-top:1px solid var(--rule);padding-top:7px}.month h3{margin-bottom:7px}
+.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:.78rem;text-align:center}
+.weekgrid span,.weekgrid a{padding:2px 0}.weekgrid .weekday{font-weight:700;font-size:.66rem;color:var(--muted)}
+.weekgrid .ordinary{color:#616b6f}.weekgrid a{font-weight:700;text-underline-offset:.12em;min-width:0}
+.weekgrid a.positive{background:color-mix(in srgb,var(--blue) var(--intensity),var(--paper))}
+.weekgrid a.negative{background:color-mix(in srgb,var(--rust) var(--intensity),var(--paper))}
+.weekgrid a.near{background:#e8ece6}
+blockquote{border-left:2px solid var(--rule);padding-left:11px;margin:8px 0;color:var(--muted);overflow-wrap:anywhere}
+.source-list{list-style:none;padding:0;margin:0}.source-list li{border-top:1px solid var(--rule);padding:11px 0}
+.source-list h3{font-family:inherit;font-size:.92rem;font-weight:650;margin:0 0 5px}.source-list p{margin-bottom:5px}
+.source-list .small{color:var(--muted);overflow-wrap:anywhere}.metrics{margin:0}.metrics div{display:flex;justify-content:space-between;gap:12px;
+padding:5px 0;border-bottom:1px solid var(--rule);font-size:.91rem}.metrics dt{color:var(--muted)}.metrics dd{margin:0;text-align:right}
+summary{cursor:pointer;font-weight:650;font-size:.93rem;margin:12px 0}footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font-size:.85rem}
+@media(max-width:750px){.calgrid{grid-template-columns:repeat(3,minmax(100px,1fr))}.grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:490px){main{padding:22px 14px 32px}.statline{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}
+.stat:nth-child(n+3){border-top:1px solid var(--rule)}.stat:nth-child(3){padding-left:0}
+.calgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel-results table{min-width:660px}}
+</style><link rel="stylesheet" href="../investigation-theme.css"></head><body><main><nav class="dashboard-back" aria-label="Main dashboard"><a href="../index.html">Main dashboard</a></nav><header><nav aria-label="Main navigation"><a href="#cases">Browse cases</a>
+<div><a href="method.html">Sources and method</a><a href="all_dates.json">Data (JSON)</a></div></nav>
+<p class="kicker">Capital Bikeshare · 2025</p><h1>Daily ride investigations</h1>
+<p class="lede">Explore where recorded ride starts diverged from their two model references.
+Each selected date has a brief finding and a linked card with its evidence, timeline and a concrete comparison to test.</p></header>
+<dl class="statline"><div class="stat"><dt>Investigation cards</dt><dd>98</dd></div><div class="stat"><dt>With a public source</dt><dd>56</dd></div><div class="stat"><dt>Recurring model gap only</dt><dd>23</dd></div><div class="stat"><dt>Unresolved</dt><dd>19</dd></div></dl>
+<section aria-labelledby="cal-title"><h2 id="cal-title">Investigation calendar</h2>
+<p class="small">Select a marked day to open its card. For the weather reference,
+<strong class="positive">teal means above</strong> and <strong class="negative">brown means below</strong>.
+Darker marks indicate larger gaps.</p>
+<div class="calgrid"><div class="month"><h3>January</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><span class="ordinary">4</span><span class="ordinary">5</span><a href="cards/2025-01-06.html" class="negative" aria-label="January 6, weather gap −95 rides, DC storm record" title="January 6, weather gap −95 rides, DC storm record" style="--intensity:10%">6</a><a href="cards/2025-01-07.html" class="negative" aria-label="January 7, weather gap −1,012 rides, Notable weather observation" title="January 7, weather gap −1,012 rides, Notable weather observation" style="--intensity:12%">7</a><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><a href="cards/2025-01-15.html" class="positive" aria-label="January 15, weather gap +5,010 rides, Notable weather observation" title="January 15, weather gap +5,010 rides, Notable weather observation" style="--intensity:19%">15</a><a href="cards/2025-01-16.html" class="positive" aria-label="January 16, weather gap +3,532 rides, Notable weather observation" title="January 16, weather gap +3,532 rides, Notable weather observation" style="--intensity:16%">16</a><span class="ordinary">17</span><span class="ordinary">18</span><span class="ordinary">19</span><a href="cards/2025-01-20.html" class="positive" aria-label="January 20, weather gap +4,940 rides, DC storm record" title="January 20, weather gap +4,940 rides, DC storm record" style="--intensity:19%">20</a><span class="ordinary">21</span><span class="ordinary">22</span><a href="cards/2025-01-23.html" class="positive" aria-label="January 23, weather gap +5,272 rides, Recurring model gap" title="January 23, weather gap +5,272 rides, Recurring model gap" style="--intensity:19%">23</a><a href="cards/2025-01-24.html" class="positive" aria-label="January 24, weather gap +3,649 rides, Unresolved" title="January 24, weather gap +3,649 rides, Unresolved" style="--intensity:16%">24</a><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><a href="cards/2025-01-28.html" class="positive" aria-label="January 28, weather gap +3,530 rides, Recurring model gap" title="January 28, weather gap +3,530 rides, Recurring model gap" style="--intensity:16%">28</a><a href="cards/2025-01-29.html" class="positive" aria-label="January 29, weather gap +1,975 rides, Notable weather observation" title="January 29, weather gap +1,975 rides, Notable weather observation" style="--intensity:13%">29</a><a href="cards/2025-01-30.html" class="positive" aria-label="January 30, weather gap +3,011 rides, Recurring model gap" title="January 30, weather gap +3,011 rides, Recurring model gap" style="--intensity:15%">30</a><span class="ordinary">31</span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>February</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><a href="cards/2025-02-04.html" class="positive" aria-label="February 4, weather gap +4,700 rides, Notable weather observation" title="February 4, weather gap +4,700 rides, Notable weather observation" style="--intensity:18%">4</a><span class="ordinary">5</span><a href="cards/2025-02-06.html" class="positive" aria-label="February 6, weather gap +6,003 rides, DC storm record" title="February 6, weather gap +6,003 rides, DC storm record" style="--intensity:20%">6</a><a href="cards/2025-02-07.html" class="positive" aria-label="February 7, weather gap +4,388 rides, Recurring model gap" title="February 7, weather gap +4,388 rides, Recurring model gap" style="--intensity:18%">7</a><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><span class="ordinary">15</span><span class="ordinary">16</span><span class="ordinary">17</span><span class="ordinary">18</span><a href="cards/2025-02-19.html" class="positive" aria-label="February 19, weather gap +6,554 rides, Notable weather observation" title="February 19, weather gap +6,554 rides, Notable weather observation" style="--intensity:21%">19</a><a href="cards/2025-02-20.html" class="positive" aria-label="February 20, weather gap +6,271 rides, Notable weather observation" title="February 20, weather gap +6,271 rides, Notable weather observation" style="--intensity:21%">20</a><a href="cards/2025-02-21.html" class="positive" aria-label="February 21, weather gap +5,277 rides, Notable weather observation" title="February 21, weather gap +5,277 rides, Notable weather observation" style="--intensity:19%">21</a><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><a href="cards/2025-02-25.html" class="positive" aria-label="February 25, weather gap +4,020 rides, Recurring model gap" title="February 25, weather gap +4,020 rides, Recurring model gap" style="--intensity:17%">25</a><a href="cards/2025-02-26.html" class="positive" aria-label="February 26, weather gap +6,827 rides, Recurring model gap" title="February 26, weather gap +6,827 rides, Recurring model gap" style="--intensity:22%">26</a><span class="ordinary">27</span><a href="cards/2025-02-28.html" class="positive" aria-label="February 28, weather gap +3,937 rides, Recurring model gap" title="February 28, weather gap +3,937 rides, Recurring model gap" style="--intensity:17%">28</a><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>March</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><a href="cards/2025-03-15.html" class="positive" aria-label="March 15, weather gap +8,019 rides, Official event or travel context" title="March 15, weather gap +8,019 rides, Official event or travel context" style="--intensity:24%">15</a><span class="ordinary">16</span><span class="ordinary">17</span><span class="ordinary">18</span><a href="cards/2025-03-19.html" class="positive" aria-label="March 19, weather gap +5,390 rides, Recurring model gap" title="March 19, weather gap +5,390 rides, Recurring model gap" style="--intensity:19%">19</a><span class="ordinary">20</span><a href="cards/2025-03-21.html" class="positive" aria-label="March 21, weather gap +7,341 rides, Notable weather observation" title="March 21, weather gap +7,341 rides, Notable weather observation" style="--intensity:23%">21</a><a href="cards/2025-03-22.html" class="positive" aria-label="March 22, weather gap +7,213 rides, Official event or travel context" title="March 22, weather gap +7,213 rides, Official event or travel context" style="--intensity:23%">22</a><span class="ordinary">23</span><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><a href="cards/2025-03-28.html" class="positive" aria-label="March 28, weather gap +7,471 rides, Official event or travel context" title="March 28, weather gap +7,471 rides, Official event or travel context" style="--intensity:23%">28</a><a href="cards/2025-03-29.html" class="positive" aria-label="March 29, weather gap +14,738 rides, Official event or travel context" title="March 29, weather gap +14,738 rides, Official event or travel context" style="--intensity:36%">29</a><a href="cards/2025-03-30.html" class="positive" aria-label="March 30, weather gap +11,941 rides, Official event or travel context" title="March 30, weather gap +11,941 rides, Official event or travel context" style="--intensity:31%">30</a><span class="ordinary">31</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>April</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><a href="cards/2025-04-01.html" class="positive" aria-label="April 1, weather gap +7,376 rides, Notable weather observation" title="April 1, weather gap +7,376 rides, Notable weather observation" style="--intensity:23%">1</a><span class="ordinary">2</span><a href="cards/2025-04-03.html" class="positive" aria-label="April 3, weather gap +6,231 rides, Notable weather observation" title="April 3, weather gap +6,231 rides, Notable weather observation" style="--intensity:21%">3</a><a href="cards/2025-04-04.html" class="positive" aria-label="April 4, weather gap +6,452 rides, Recurring model gap" title="April 4, weather gap +6,452 rides, Recurring model gap" style="--intensity:21%">4</a><a href="cards/2025-04-05.html" class="positive" aria-label="April 5, weather gap +9,837 rides, Official event or travel context" title="April 5, weather gap +9,837 rides, Official event or travel context" style="--intensity:27%">5</a><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><a href="cards/2025-04-11.html" class="negative" aria-label="April 11, weather gap −2,788 rides, Notable weather observation" title="April 11, weather gap −2,788 rides, Notable weather observation" style="--intensity:15%">11</a><a href="cards/2025-04-12.html" class="positive" aria-label="April 12, weather gap +4,337 rides, Official event or travel context" title="April 12, weather gap +4,337 rides, Official event or travel context" style="--intensity:18%">12</a><span class="ordinary">13</span><span class="ordinary">14</span><span class="ordinary">15</span><span class="ordinary">16</span><span class="ordinary">17</span><a href="cards/2025-04-18.html" class="positive" aria-label="April 18, weather gap +7,850 rides, Notable weather observation" title="April 18, weather gap +7,850 rides, Notable weather observation" style="--intensity:24%">18</a><a href="cards/2025-04-19.html" class="positive" aria-label="April 19, weather gap +5,975 rides, Recurring model gap" title="April 19, weather gap +5,975 rides, Recurring model gap" style="--intensity:20%">19</a><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><span class="ordinary">28</span><span class="ordinary">29</span><span class="ordinary">30</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>May</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><a href="cards/2025-05-02.html" class="positive" aria-label="May 2, weather gap +7,279 rides, Official event or travel context" title="May 2, weather gap +7,279 rides, Official event or travel context" style="--intensity:23%">2</a><a href="cards/2025-05-03.html" class="positive" aria-label="May 3, weather gap +7,975 rides, Official event or travel context" title="May 3, weather gap +7,975 rides, Official event or travel context" style="--intensity:24%">3</a><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><a href="cards/2025-05-13.html" class="negative" aria-label="May 13, weather gap −4,405 rides, Notable weather observation" title="May 13, weather gap −4,405 rides, Notable weather observation" style="--intensity:18%">13</a><a href="cards/2025-05-14.html" class="positive" aria-label="May 14, weather gap +8,995 rides, Notable weather observation" title="May 14, weather gap +8,995 rides, Notable weather observation" style="--intensity:26%">14</a><a href="cards/2025-05-15.html" class="positive" aria-label="May 15, weather gap +9,759 rides, DC storm record" title="May 15, weather gap +9,759 rides, DC storm record" style="--intensity:27%">15</a><span class="ordinary">16</span><a href="cards/2025-05-17.html" class="positive" aria-label="May 17, weather gap +8,190 rides, Official event or travel context" title="May 17, weather gap +8,190 rides, Official event or travel context" style="--intensity:24%">17</a><span class="ordinary">18</span><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><a href="cards/2025-05-28.html" class="positive" aria-label="May 28, weather gap +162 rides, Notable weather observation" title="May 28, weather gap +162 rides, Notable weather observation" style="--intensity:10%">28</a><a href="cards/2025-05-29.html" class="positive" aria-label="May 29, weather gap +10,055 rides, Recurring model gap" title="May 29, weather gap +10,055 rides, Recurring model gap" style="--intensity:27%">29</a><span class="ordinary">30</span><span class="ordinary">31</span><span aria-hidden="true"></span></div></div><div class="month"><h3>June</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><a href="cards/2025-06-04.html" class="positive" aria-label="June 4, weather gap +7,772 rides, Recurring model gap" title="June 4, weather gap +7,772 rides, Recurring model gap" style="--intensity:23%">4</a><a href="cards/2025-06-05.html" class="positive" aria-label="June 5, weather gap +8,827 rides, Recurring model gap" title="June 5, weather gap +8,827 rides, Recurring model gap" style="--intensity:25%">5</a><a href="cards/2025-06-06.html" class="positive" aria-label="June 6, weather gap +9,653 rides, Official event or travel context" title="June 6, weather gap +9,653 rides, Official event or travel context" style="--intensity:27%">6</a><a href="cards/2025-06-07.html" class="positive" aria-label="June 7, weather gap +8,456 rides, Official event or travel context" title="June 7, weather gap +8,456 rides, Official event or travel context" style="--intensity:25%">7</a><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><a href="cards/2025-06-11.html" class="positive" aria-label="June 11, weather gap +6,285 rides, Recurring model gap" title="June 11, weather gap +6,285 rides, Recurring model gap" style="--intensity:21%">11</a><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><span class="ordinary">15</span><span class="ordinary">16</span><a href="cards/2025-06-17.html" class="positive" aria-label="June 17, weather gap +8,839 rides, Recurring model gap" title="June 17, weather gap +8,839 rides, Recurring model gap" style="--intensity:25%">17</a><a href="cards/2025-06-18.html" class="positive" aria-label="June 18, weather gap +5,726 rides, Notable weather observation" title="June 18, weather gap +5,726 rides, Notable weather observation" style="--intensity:20%">18</a><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><a href="cards/2025-06-27.html" class="positive" aria-label="June 27, weather gap +8,997 rides, Recurring model gap" title="June 27, weather gap +8,997 rides, Recurring model gap" style="--intensity:26%">27</a><span class="ordinary">28</span><span class="ordinary">29</span><span class="ordinary">30</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>July</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><a href="cards/2025-07-04.html" class="positive" aria-label="July 4, weather gap +6,908 rides, Official event or travel context" title="July 4, weather gap +6,908 rides, Official event or travel context" style="--intensity:22%">4</a><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><a href="cards/2025-07-10.html" class="positive" aria-label="July 10, weather gap +8,129 rides, Recurring model gap" title="July 10, weather gap +8,129 rides, Recurring model gap" style="--intensity:24%">10</a><a href="cards/2025-07-11.html" class="positive" aria-label="July 11, weather gap +7,682 rides, Recurring model gap" title="July 11, weather gap +7,682 rides, Recurring model gap" style="--intensity:23%">11</a><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><a href="cards/2025-07-15.html" class="positive" aria-label="July 15, weather gap +8,105 rides, Recurring model gap" title="July 15, weather gap +8,105 rides, Recurring model gap" style="--intensity:24%">15</a><span class="ordinary">16</span><a href="cards/2025-07-17.html" class="positive" aria-label="July 17, weather gap +8,027 rides, Recurring model gap" title="July 17, weather gap +8,027 rides, Recurring model gap" style="--intensity:24%">17</a><span class="ordinary">18</span><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><a href="cards/2025-07-22.html" class="positive" aria-label="July 22, weather gap +5,207 rides, Recurring model gap" title="July 22, weather gap +5,207 rides, Recurring model gap" style="--intensity:19%">22</a><a href="cards/2025-07-23.html" class="positive" aria-label="July 23, weather gap +6,506 rides, Recurring model gap" title="July 23, weather gap +6,506 rides, Recurring model gap" style="--intensity:21%">23</a><a href="cards/2025-07-24.html" class="positive" aria-label="July 24, weather gap +7,546 rides, Recurring model gap" title="July 24, weather gap +7,546 rides, Recurring model gap" style="--intensity:23%">24</a><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><span class="ordinary">28</span><span class="ordinary">29</span><span class="ordinary">30</span><span class="ordinary">31</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>August</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><a href="cards/2025-08-01.html" class="positive" aria-label="August 1, weather gap +5,746 rides, Unresolved" title="August 1, weather gap +5,746 rides, Unresolved" style="--intensity:20%">1</a><a href="cards/2025-08-02.html" class="positive" aria-label="August 2, weather gap +2,323 rides, Unresolved" title="August 2, weather gap +2,323 rides, Unresolved" style="--intensity:14%">2</a><a href="cards/2025-08-03.html" class="positive" aria-label="August 3, weather gap +1,077 rides, Unresolved" title="August 3, weather gap +1,077 rides, Unresolved" style="--intensity:12%">3</a><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><a href="cards/2025-08-13.html" class="negative" aria-label="August 13, weather gap −466 rides, Unresolved" title="August 13, weather gap −466 rides, Unresolved" style="--intensity:11%">13</a><span class="ordinary">14</span><span class="ordinary">15</span><span class="ordinary">16</span><a href="cards/2025-08-17.html" class="negative" aria-label="August 17, weather gap −1,199 rides, Notable weather observation" title="August 17, weather gap −1,199 rides, Notable weather observation" style="--intensity:12%">17</a><a href="cards/2025-08-18.html" class="positive" aria-label="August 18, weather gap +1,261 rides, Unresolved" title="August 18, weather gap +1,261 rides, Unresolved" style="--intensity:12%">18</a><a href="cards/2025-08-19.html" class="positive" aria-label="August 19, weather gap +3,466 rides, Unresolved" title="August 19, weather gap +3,466 rides, Unresolved" style="--intensity:16%">19</a><a href="cards/2025-08-20.html" class="positive" aria-label="August 20, weather gap +2,660 rides, Unresolved" title="August 20, weather gap +2,660 rides, Unresolved" style="--intensity:15%">20</a><a href="cards/2025-08-21.html" class="positive" aria-label="August 21, weather gap +3,292 rides, Unresolved" title="August 21, weather gap +3,292 rides, Unresolved" style="--intensity:16%">21</a><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><span class="ordinary">28</span><span class="ordinary">29</span><a href="cards/2025-08-30.html" class="negative" aria-label="August 30, weather gap −2,727 rides, Official event or travel context" title="August 30, weather gap −2,727 rides, Official event or travel context" style="--intensity:15%">30</a><span class="ordinary">31</span></div></div><div class="month"><h3>September</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span class="ordinary">1</span><a href="cards/2025-09-02.html" class="negative" aria-label="September 2, weather gap −2,590 rides, Unresolved" title="September 2, weather gap −2,590 rides, Unresolved" style="--intensity:14%">2</a><span class="ordinary">3</span><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><a href="cards/2025-09-07.html" class="negative" aria-label="September 7, weather gap −3,297 rides, Notable weather observation" title="September 7, weather gap −3,297 rides, Notable weather observation" style="--intensity:16%">7</a><span class="ordinary">8</span><span class="ordinary">9</span><a href="cards/2025-09-10.html" class="negative" aria-label="September 10, weather gap −1,614 rides, Unresolved" title="September 10, weather gap −1,614 rides, Unresolved" style="--intensity:13%">10</a><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><span class="ordinary">15</span><a href="cards/2025-09-16.html" class="negative" aria-label="September 16, weather gap −5,810 rides, Notable weather observation" title="September 16, weather gap −5,810 rides, Notable weather observation" style="--intensity:20%">16</a><a href="cards/2025-09-17.html" class="positive" aria-label="September 17, weather gap +2,371 rides, Unresolved" title="September 17, weather gap +2,371 rides, Unresolved" style="--intensity:14%">17</a><span class="ordinary">18</span><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><a href="cards/2025-09-23.html" class="negative" aria-label="September 23, weather gap −2,914 rides, Unresolved" title="September 23, weather gap −2,914 rides, Unresolved" style="--intensity:15%">23</a><span class="ordinary">24</span><a href="cards/2025-09-25.html" class="negative" aria-label="September 25, weather gap −2,507 rides, Unresolved" title="September 25, weather gap −2,507 rides, Unresolved" style="--intensity:14%">25</a><span class="ordinary">26</span><a href="cards/2025-09-27.html" class="negative" aria-label="September 27, weather gap −5,882 rides, Official event or travel context" title="September 27, weather gap −5,882 rides, Official event or travel context" style="--intensity:20%">27</a><span class="ordinary">28</span><span class="ordinary">29</span><span class="ordinary">30</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>October</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><a href="cards/2025-10-10.html" class="negative" aria-label="October 10, weather gap −2,418 rides, Official event or travel context" title="October 10, weather gap −2,418 rides, Official event or travel context" style="--intensity:14%">10</a><a href="cards/2025-10-11.html" class="negative" aria-label="October 11, weather gap −1,731 rides, Official event or travel context" title="October 11, weather gap −1,731 rides, Official event or travel context" style="--intensity:13%">11</a><a href="cards/2025-10-12.html" class="negative" aria-label="October 12, weather gap −2,215 rides, Official event or travel context" title="October 12, weather gap −2,215 rides, Official event or travel context" style="--intensity:14%">12</a><a href="cards/2025-10-13.html" class="negative" aria-label="October 13, weather gap −317 rides, Official event or travel context" title="October 13, weather gap −317 rides, Official event or travel context" style="--intensity:11%">13</a><span class="ordinary">14</span><span class="ordinary">15</span><span class="ordinary">16</span><span class="ordinary">17</span><span class="ordinary">18</span><span class="ordinary">19</span><a href="cards/2025-10-20.html" class="negative" aria-label="October 20, weather gap −4,879 rides, Official event or travel context" title="October 20, weather gap −4,879 rides, Official event or travel context" style="--intensity:18%">20</a><span class="ordinary">21</span><a href="cards/2025-10-22.html" class="negative" aria-label="October 22, weather gap −2,742 rides, Official event or travel context" title="October 22, weather gap −2,742 rides, Official event or travel context" style="--intensity:15%">22</a><a href="cards/2025-10-23.html" class="negative" aria-label="October 23, weather gap −2,083 rides, Official event or travel context" title="October 23, weather gap −2,083 rides, Official event or travel context" style="--intensity:14%">23</a><span class="ordinary">24</span><span class="ordinary">25</span><span class="ordinary">26</span><span class="ordinary">27</span><span class="ordinary">28</span><span class="ordinary">29</span><a href="cards/2025-10-30.html" class="negative" aria-label="October 30, weather gap −1,970 rides, Official event or travel context" title="October 30, weather gap −1,970 rides, Official event or travel context" style="--intensity:13%">30</a><span class="ordinary">31</span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div><div class="month"><h3>November</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span class="ordinary">1</span><span class="ordinary">2</span><span class="ordinary">3</span><span class="ordinary">4</span><span class="ordinary">5</span><span class="ordinary">6</span><span class="ordinary">7</span><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><span class="ordinary">14</span><span class="ordinary">15</span><a href="cards/2025-11-16.html" class="negative" aria-label="November 16, weather gap −4,893 rides, Unresolved" title="November 16, weather gap −4,893 rides, Unresolved" style="--intensity:18%">16</a><span class="ordinary">17</span><span class="ordinary">18</span><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><span class="ordinary">23</span><span class="ordinary">24</span><a href="cards/2025-11-25.html" class="negative" aria-label="November 25, weather gap −4,522 rides, Unresolved" title="November 25, weather gap −4,522 rides, Unresolved" style="--intensity:18%">25</a><span class="ordinary">26</span><a href="cards/2025-11-27.html" class="negative" aria-label="November 27, weather gap −8,254 rides, Official event or travel context" title="November 27, weather gap −8,254 rides, Official event or travel context" style="--intensity:24%">27</a><a href="cards/2025-11-28.html" class="negative" aria-label="November 28, weather gap −7,567 rides, Notable weather observation" title="November 28, weather gap −7,567 rides, Notable weather observation" style="--intensity:23%">28</a><a href="cards/2025-11-29.html" class="negative" aria-label="November 29, weather gap −7,273 rides, Unresolved" title="November 29, weather gap −7,273 rides, Unresolved" style="--intensity:23%">29</a><a href="cards/2025-11-30.html" class="negative" aria-label="November 30, weather gap −4,291 rides, Notable weather observation" title="November 30, weather gap −4,291 rides, Notable weather observation" style="--intensity:17%">30</a></div></div><div class="month"><h3>December</h3><div class="weekgrid"><span class="weekday" aria-hidden="true">M</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">W</span><span class="weekday" aria-hidden="true">T</span><span class="weekday" aria-hidden="true">F</span><span class="weekday" aria-hidden="true">S</span><span class="weekday" aria-hidden="true">S</span><span class="ordinary">1</span><a href="cards/2025-12-02.html" class="negative" aria-label="December 2, weather gap −1,886 rides, Notable weather observation" title="December 2, weather gap −1,886 rides, Notable weather observation" style="--intensity:13%">2</a><span class="ordinary">3</span><span class="ordinary">4</span><a href="cards/2025-12-05.html" class="positive" aria-label="December 5, weather gap +208 rides, DC storm record" title="December 5, weather gap +208 rides, DC storm record" style="--intensity:10%">5</a><span class="ordinary">6</span><a href="cards/2025-12-07.html" class="positive" aria-label="December 7, weather gap +5,171 rides, Unresolved" title="December 7, weather gap +5,171 rides, Unresolved" style="--intensity:19%">7</a><span class="ordinary">8</span><span class="ordinary">9</span><span class="ordinary">10</span><span class="ordinary">11</span><span class="ordinary">12</span><span class="ordinary">13</span><a href="cards/2025-12-14.html" class="positive" aria-label="December 14, weather gap +1,314 rides, Notable weather observation" title="December 14, weather gap +1,314 rides, Notable weather observation" style="--intensity:12%">14</a><span class="ordinary">15</span><span class="ordinary">16</span><span class="ordinary">17</span><span class="ordinary">18</span><span class="ordinary">19</span><span class="ordinary">20</span><span class="ordinary">21</span><span class="ordinary">22</span><span class="ordinary">23</span><a href="cards/2025-12-24.html" class="negative" aria-label="December 24, weather gap −8,843 rides, Official event or travel context" title="December 24, weather gap −8,843 rides, Official event or travel context" style="--intensity:25%">24</a><a href="cards/2025-12-25.html" class="negative" aria-label="December 25, weather gap −8,640 rides, Official event or travel context" title="December 25, weather gap −8,640 rides, Official event or travel context" style="--intensity:25%">25</a><a href="cards/2025-12-26.html" class="negative" aria-label="December 26, weather gap −6,251 rides, Official event or travel context" title="December 26, weather gap −6,251 rides, Official event or travel context" style="--intensity:21%">26</a><a href="cards/2025-12-27.html" class="negative" aria-label="December 27, weather gap −5,313 rides, Unresolved" title="December 27, weather gap −5,313 rides, Unresolved" style="--intensity:19%">27</a><span class="ordinary">28</span><span class="ordinary">29</span><span class="ordinary">30</span><span class="ordinary">31</span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div></div></div></section>
+<section class="panel-results" id="cases" aria-labelledby="cases-title">
+<h2 id="cases-title">Browse cases</h2>
+<div class="filters">
+<label>Month <select id="month"><option value="">All months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
+<label>Primary lead <select id="evidence"><option value="">All categories</option><option value="storm_record">DC storm record</option><option value="official_context">Official event or travel context</option><option value="station_cue">Notable weather observation</option><option value="recurring_gap">Recurring model gap</option><option value="unresolved">Unresolved</option></select></label>
+<label>Sort by <select id="sort"><option value="day">Date</option><option value="weather">Absolute weather gap</option>
+<option value="time">Absolute time gap</option></select></label>
+</div>
+<p id="count" class="small" role="status">98 cases shown</p>
+<div class="scroll" tabindex="0" aria-label="Scrollable date comparison table"><table>
+<caption>Gaps are recorded starts minus the corresponding model reference.</caption>
+<thead><tr><th scope="col">Date</th><th scope="col" class="num">Rides</th><th scope="col" class="num">Time gap</th>
+<th scope="col" class="num">Weather gap</th><th scope="col">Brief finding</th></tr></thead>
+<tbody id="cases-body"><tr data-month="01" data-evidence="storm_record"
+data-time="-7289.3236349708295" data-weather="-94.81493346756156" data-day="2025-01-06">
+<th class="date" scope="row"><a href="cards/2025-01-06.html">January 6</a></th>
+<td class="num">1,850</td>
+<td class="num negative">−7,289</td>
+<td class="num negative">−95</td>
+<td><span class="tag storm_record">DC storm record</span><p class="hint">A winter storm deposited 7–10 inches of snow across the District over January 5–6. Travel conditions are a plausible contributor to the large shortfall against the time-only reference. The weather reference already comes close to the observed count.</p></td></tr><tr data-month="01" data-evidence="station_cue"
+data-time="-6431.187447350634" data-weather="-1011.7324886937422" data-day="2025-01-07">
+<th class="date" scope="row"><a href="cards/2025-01-07.html">January 7</a></th>
+<td class="num">3,439</td>
+<td class="num negative">−6,431</td>
+<td class="num negative">−1,012</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport still reported 150 mm of snow on the ground the day after the storm. Lingering snow could have kept trips below both references even after the snow stopped.</p></td></tr><tr data-month="01" data-evidence="station_cue"
+data-time="1403.7179792639927" data-weather="5009.621237653313" data-day="2025-01-15">
+<th class="date" scope="row"><a href="cards/2025-01-15.html">January 15</a></th>
+<td class="num">10,575</td>
+<td class="num positive">+1,404</td>
+<td class="num positive">+5,010</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 16.5 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="01" data-evidence="station_cue"
+data-time="513.1980472050473" data-weather="3532.400657039785" data-day="2025-01-16">
+<th class="date" scope="row"><a href="cards/2025-01-16.html">January 16</a></th>
+<td class="num">10,140</td>
+<td class="num positive">+513</td>
+<td class="num positive">+3,532</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 3 mm snowfall. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="01" data-evidence="storm_record"
+data-time="-31.53625947809087" data-weather="4939.78878864736" data-day="2025-01-20">
+<th class="date" scope="row"><a href="cards/2025-01-20.html">January 20</a></th>
+<td class="num">5,591</td>
+<td class="num negative">−32</td>
+<td class="num positive">+4,940</td>
+<td><span class="tag storm_record">DC storm record</span><p class="hint">Temperatures were unusually low, yet rides were close to the time-only reference and roughly 4,940 above the weather reference. That points to a possible overcorrection for cold. Inauguration access changes on the same day give a second hypothesis worth testing.</p></td></tr><tr data-month="01" data-evidence="recurring_gap"
+data-time="283.4854086578089" data-weather="5272.253299299615" data-day="2025-01-23">
+<th class="date" scope="row"><a href="cards/2025-01-23.html">January 23</a></th>
+<td class="num">9,593</td>
+<td class="num positive">+283</td>
+<td class="num positive">+5,272</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 6 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="01" data-evidence="unresolved"
+data-time="1834.0794178157812" data-weather="3649.1349695466706" data-day="2025-01-24">
+<th class="date" scope="row"><a href="cards/2025-01-24.html">January 24</a></th>
+<td class="num">10,785</td>
+<td class="num positive">+1,834</td>
+<td class="num positive">+3,649</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="01" data-evidence="recurring_gap"
+data-time="6047.819717082077" data-weather="3530.0836063270763" data-day="2025-01-28">
+<th class="date" scope="row"><a href="cards/2025-01-28.html">January 28</a></th>
+<td class="num">14,752</td>
+<td class="num positive">+6,048</td>
+<td class="num positive">+3,530</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 6 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="01" data-evidence="station_cue"
+data-time="7246.838468774153" data-weather="1974.6756612445115" data-day="2025-01-29">
+<th class="date" scope="row"><a href="cards/2025-01-29.html">January 29</a></th>
+<td class="num">15,962</td>
+<td class="num positive">+7,247</td>
+<td class="num positive">+1,975</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 19.2 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="01" data-evidence="recurring_gap"
+data-time="6879.9368433570635" data-weather="3011.411092565466" data-day="2025-01-30">
+<th class="date" scope="row"><a href="cards/2025-01-30.html">January 30</a></th>
+<td class="num">16,122</td>
+<td class="num positive">+6,880</td>
+<td class="num positive">+3,011</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="02" data-evidence="station_cue"
+data-time="8193.816918385975" data-weather="4699.860366721889" data-day="2025-02-04">
+<th class="date" scope="row"><a href="cards/2025-02-04.html">February 4</a></th>
+<td class="num">17,009</td>
+<td class="num positive">+8,194</td>
+<td class="num positive">+4,700</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 17.4 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="02" data-evidence="storm_record"
+data-time="2531.552351302822" data-weather="6003.155876346636" data-day="2025-02-06">
+<th class="date" scope="row"><a href="cards/2025-02-06.html">February 6</a></th>
+<td class="num">11,956</td>
+<td class="num positive">+2,532</td>
+<td class="num positive">+6,003</td>
+<td><span class="tag storm_record">DC storm record</span><p class="hint">Freezing rain persisted into the morning, but total rides were above both references. Icy conditions may have affected the morning without explaining the full-day surplus.</p></td></tr><tr data-month="02" data-evidence="recurring_gap"
+data-time="7197.764667102652" data-weather="4388.25595358821" data-day="2025-02-07">
+<th class="date" scope="row"><a href="cards/2025-02-07.html">February 7</a></th>
+<td class="num">16,335</td>
+<td class="num positive">+7,198</td>
+<td class="num positive">+4,388</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="02" data-evidence="station_cue"
+data-time="997.2497523881357" data-weather="6554.362114047015" data-day="2025-02-19">
+<th class="date" scope="row"><a href="cards/2025-02-19.html">February 19</a></th>
+<td class="num">10,902</td>
+<td class="num positive">+997</td>
+<td class="num positive">+6,554</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 3 mm snowfall. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="02" data-evidence="station_cue"
+data-time="340.2755869338325" data-weather="6270.916524193857" data-day="2025-02-20">
+<th class="date" scope="row"><a href="cards/2025-02-20.html">February 20</a></th>
+<td class="num">10,879</td>
+<td class="num positive">+340</td>
+<td class="num positive">+6,271</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 21.5 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="02" data-evidence="station_cue"
+data-time="1633.1062093755245" data-weather="5276.922776846895" data-day="2025-02-21">
+<th class="date" scope="row"><a href="cards/2025-02-21.html">February 21</a></th>
+<td class="num">11,956</td>
+<td class="num positive">+1,633</td>
+<td class="num positive">+5,277</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 17.9 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="02" data-evidence="recurring_gap"
+data-time="8628.79296177667" data-weather="4019.717896583459" data-day="2025-02-25">
+<th class="date" scope="row"><a href="cards/2025-02-25.html">February 25</a></th>
+<td class="num">19,276</td>
+<td class="num positive">+8,629</td>
+<td class="num positive">+4,020</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="02" data-evidence="recurring_gap"
+data-time="10356.04832675246" data-weather="6827.489516019488" data-day="2025-02-26">
+<th class="date" scope="row"><a href="cards/2025-02-26.html">February 26</a></th>
+<td class="num">21,157</td>
+<td class="num positive">+10,356</td>
+<td class="num positive">+6,827</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="02" data-evidence="recurring_gap"
+data-time="7391.523090381705" data-weather="3936.7747846435104" data-day="2025-02-28">
+<th class="date" scope="row"><a href="cards/2025-02-28.html">February 28</a></th>
+<td class="num">18,682</td>
+<td class="num positive">+7,392</td>
+<td class="num positive">+3,937</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="03" data-evidence="official_context"
+data-time="7310.634158616038" data-weather="8018.596024521112" data-day="2025-03-15">
+<th class="date" scope="row"><a href="cards/2025-03-15.html">March 15</a></th>
+<td class="num">21,181</td>
+<td class="num positive">+7,311</td>
+<td class="num positive">+8,019</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">A half marathon and 5K brought a plausible source of concentrated morning travel. The size of the systemwide surplus calls for a comparison beyond the race area.</p></td></tr><tr data-month="03" data-evidence="recurring_gap"
+data-time="9971.753056165388" data-weather="5389.8538096187" data-day="2025-03-19">
+<th class="date" scope="row"><a href="cards/2025-03-19.html">March 19</a></th>
+<td class="num">23,999</td>
+<td class="num positive">+9,972</td>
+<td class="num positive">+5,390</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="03" data-evidence="station_cue"
+data-time="7566.648828489557" data-weather="7341.317252949746" data-day="2025-03-21">
+<th class="date" scope="row"><a href="cards/2025-03-21.html">March 21</a></th>
+<td class="num">22,045</td>
+<td class="num positive">+7,567</td>
+<td class="num positive">+7,341</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 21.9 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="03" data-evidence="official_context"
+data-time="10078.592637975047" data-weather="7212.683161153742" data-day="2025-03-22">
+<th class="date" scope="row"><a href="cards/2025-03-22.html">March 22</a></th>
+<td class="num">24,895</td>
+<td class="num positive">+10,079</td>
+<td class="num positive">+7,213</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The cherry blossom festival scheduled its opening ceremony at the Warner Theatre. An evening event could contribute to nearby trips. The systemwide surplus needs evidence of a broader increase.</p></td></tr><tr data-month="03" data-evidence="official_context"
+data-time="10345.426569375471" data-weather="7470.720776704526" data-day="2025-03-28">
+<th class="date" scope="row"><a href="cards/2025-03-28.html">March 28</a></th>
+<td class="num">25,675</td>
+<td class="num positive">+10,345</td>
+<td class="num positive">+7,471</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The observed peak bloom gives a specific reason to look for additional visitor trips. A stronger test is whether the surplus is concentrated around the Tidal Basin.</p></td></tr><tr data-month="03" data-evidence="official_context"
+data-time="19917.173589115453" data-weather="14737.85979435125" data-day="2025-03-29">
+<th class="date" scope="row"><a href="cards/2025-03-29.html">March 29</a></th>
+<td class="num">35,569</td>
+<td class="num positive">+19,917</td>
+<td class="num positive">+14,738</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Peak bloom, a scheduled kite festival and unusually high Metro ridership point to strong visitor travel. Bike trips near the Mall would help establish whether the surplus came from the same activity.</p></td></tr><tr data-month="03" data-evidence="official_context"
+data-time="15813.286189130624" data-weather="11941.239538200192" data-day="2025-03-30">
+<th class="date" scope="row"><a href="cards/2025-03-30.html">March 30</a></th>
+<td class="num">30,365</td>
+<td class="num positive">+15,813</td>
+<td class="num positive">+11,941</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">A large surplus continued into Sunday, two days after peak bloom. This fits a busy blossom weekend, though the bloom observation does not measure Sunday attendance.</p></td></tr><tr data-month="04" data-evidence="station_cue"
+data-time="6977.68031963994" data-weather="7376.269103758012" data-day="2025-04-01">
+<th class="date" scope="row"><a href="cards/2025-04-01.html">April 1</a></th>
+<td class="num">22,546</td>
+<td class="num positive">+6,978</td>
+<td class="num positive">+7,376</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 19.2 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="04" data-evidence="station_cue"
+data-time="7092.1919344999205" data-weather="6231.422402424232" data-day="2025-04-03">
+<th class="date" scope="row"><a href="cards/2025-04-03.html">April 3</a></th>
+<td class="num">23,397</td>
+<td class="num positive">+7,092</td>
+<td class="num positive">+6,231</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 15.7 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="04" data-evidence="recurring_gap"
+data-time="9589.826782042795" data-weather="6452.048931143079" data-day="2025-04-04">
+<th class="date" scope="row"><a href="cards/2025-04-04.html">April 4</a></th>
+<td class="num">25,660</td>
+<td class="num positive">+9,590</td>
+<td class="num positive">+6,452</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="04" data-evidence="official_context"
+data-time="12492.37701203726" data-weather="9837.461683669717" data-day="2025-04-05">
+<th class="date" scope="row"><a href="cards/2025-04-05.html">April 5</a></th>
+<td class="num">28,869</td>
+<td class="num positive">+12,492</td>
+<td class="num positive">+9,837</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The waterfront festival and its planned street restrictions could have shifted trips toward Navy Yard stations. The advisory identifies where to look for a local contribution to the surplus.</p></td></tr><tr data-month="04" data-evidence="station_cue"
+data-time="-9372.15053350848" data-weather="-2787.7812704840035" data-day="2025-04-11">
+<th class="date" scope="row"><a href="cards/2025-04-11.html">April 11</a></th>
+<td class="num">7,328</td>
+<td class="num negative">−9,372</td>
+<td class="num negative">−2,788</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport logged 36.1 mm of precipitation. Rain is consistent with the shortfall that remains after accounting for temperature, humidity and mean wind.</p></td></tr><tr data-month="04" data-evidence="official_context"
+data-time="-24.79709325953081" data-weather="4337.154274142918" data-day="2025-04-12">
+<th class="date" scope="row"><a href="cards/2025-04-12.html">April 12</a></th>
+<td class="num">16,966</td>
+<td class="num negative">−25</td>
+<td class="num positive">+4,337</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Cherry Blossom Parade and Japanese street festival put two visitor events downtown. Actual rides were close to the time-only reference, so visitor travel is one possibility for why the weather reference undershot.</p></td></tr><tr data-month="04" data-evidence="station_cue"
+data-time="9137.494622721639" data-weather="7850.468623414032" data-day="2025-04-18">
+<th class="date" scope="row"><a href="cards/2025-04-18.html">April 18</a></th>
+<td class="num">26,357</td>
+<td class="num positive">+9,137</td>
+<td class="num positive">+7,850</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 16.5 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="04" data-evidence="recurring_gap"
+data-time="9000.651273225078" data-weather="5974.547844523811" data-day="2025-04-19">
+<th class="date" scope="row"><a href="cards/2025-04-19.html">April 19</a></th>
+<td class="num">26,495</td>
+<td class="num positive">+9,001</td>
+<td class="num positive">+5,975</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="05" data-evidence="official_context"
+data-time="9843.652350526092" data-weather="7278.544521875952" data-day="2025-05-02">
+<th class="date" scope="row"><a href="cards/2025-05-02.html">May 2</a></th>
+<td class="num">27,770</td>
+<td class="num positive">+9,844</td>
+<td class="num positive">+7,279</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Flower Mart provides a plausible source of daytime trips around the National Cathedral. The large aggregate surplus would require a broader contribution or a wider increase.</p></td></tr><tr data-month="05" data-evidence="official_context"
+data-time="9626.32767072865" data-weather="7975.469957993297" data-day="2025-05-03">
+<th class="date" scope="row"><a href="cards/2025-05-03.html">May 3</a></th>
+<td class="num">27,796</td>
+<td class="num positive">+9,626</td>
+<td class="num positive">+7,975</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Passport DC scheduled embassy visits, which could have increased daytime trips between venues. Check whether the surplus was concentrated around the participating embassies.</p></td></tr><tr data-month="05" data-evidence="station_cue"
+data-time="-10298.632809792096" data-weather="-4405.09361845594" data-day="2025-05-13">
+<th class="date" scope="row"><a href="cards/2025-05-13.html">May 13</a></th>
+<td class="num">7,759</td>
+<td class="num negative">−10,299</td>
+<td class="num negative">−4,405</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport logged 40.1 mm of precipitation and a strong peak gust. Wet and windy conditions are plausible contributors to the shortfall still visible in the weather reference.</p></td></tr><tr data-month="05" data-evidence="station_cue"
+data-time="4461.1128928750695" data-weather="8995.094827122435" data-day="2025-05-14">
+<th class="date" scope="row"><a href="cards/2025-05-14.html">May 14</a></th>
+<td class="num">22,555</td>
+<td class="num positive">+4,461</td>
+<td class="num positive">+8,995</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 16.8 mm 24-hour precipitation. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="05" data-evidence="storm_record"
+data-time="8450.714997703435" data-weather="9759.469988223176" data-day="2025-05-15">
+<th class="date" scope="row"><a href="cards/2025-05-15.html">May 15</a></th>
+<td class="num">27,091</td>
+<td class="num positive">+8,451</td>
+<td class="num positive">+9,759</td>
+<td><span class="tag storm_record">DC storm record</span><p class="hint">Flooding reached the Potomac waterfront after heavy upstream rain. It could have altered individual routes, while rides still exceeded both references systemwide.</p></td></tr><tr data-month="05" data-evidence="official_context"
+data-time="9420.418209567211" data-weather="8189.98317570419" data-day="2025-05-17">
+<th class="date" scope="row"><a href="cards/2025-05-17.html">May 17</a></th>
+<td class="num">27,985</td>
+<td class="num positive">+9,420</td>
+<td class="num positive">+8,190</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Fiesta Asia offers a specific reason to look for downtown visitor trips. A systemwide surplus of this scale could also reflect a more general spring increase.</p></td></tr><tr data-month="05" data-evidence="station_cue"
+data-time="-9162.371187588371" data-weather="161.69855531991016" data-day="2025-05-28">
+<th class="date" scope="row"><a href="cards/2025-05-28.html">May 28</a></th>
+<td class="num">9,222</td>
+<td class="num negative">−9,162</td>
+<td class="num positive">+162</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport logged 29.2 mm of precipitation. Rides were about 9,160 below the time-only reference and just 160 above the weather reference. The rain corroborates poor riding conditions, although precipitation was absent from the model.</p></td></tr><tr data-month="05" data-evidence="recurring_gap"
+data-time="5174.724133667085" data-weather="10055.16364355428" data-day="2025-05-29">
+<th class="date" scope="row"><a href="cards/2025-05-29.html">May 29</a></th>
+<td class="num">24,096</td>
+<td class="num positive">+5,175</td>
+<td class="num positive">+10,055</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="06" data-evidence="recurring_gap"
+data-time="7817.2261584221305" data-weather="7772.246903643376" data-day="2025-06-04">
+<th class="date" scope="row"><a href="cards/2025-06-04.html">June 4</a></th>
+<td class="num">26,297</td>
+<td class="num positive">+7,817</td>
+<td class="num positive">+7,772</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="06" data-evidence="recurring_gap"
+data-time="7610.068087891137" data-weather="8827.408671098485" data-day="2025-06-05">
+<th class="date" scope="row"><a href="cards/2025-06-05.html">June 5</a></th>
+<td class="num">26,622</td>
+<td class="num positive">+7,610</td>
+<td class="num positive">+8,827</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="06" data-evidence="official_context"
+data-time="8898.49158452651" data-weather="9653.2103087369" data-day="2025-06-06">
+<th class="date" scope="row"><a href="cards/2025-06-06.html">June 6</a></th>
+<td class="num">27,587</td>
+<td class="num positive">+8,898</td>
+<td class="num positive">+9,653</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The evening WorldPride block party offers a plausible local contribution to high rides. Large surpluses also occur on other June days, so the timing and location matter.</p></td></tr><tr data-month="06" data-evidence="official_context"
+data-time="8885.250949036192" data-weather="8456.041794065579" data-day="2025-06-07">
+<th class="date" scope="row"><a href="cards/2025-06-07.html">June 7</a></th>
+<td class="num">27,793</td>
+<td class="num positive">+8,885</td>
+<td class="num positive">+8,456</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The WorldPride parade provides a specific route and window where additional visitor trips could show up. Repeated June surpluses leave a broader demand shift possible as well.</p></td></tr><tr data-month="06" data-evidence="recurring_gap"
+data-time="7686.049761927457" data-weather="6285.470678926678" data-day="2025-06-11">
+<th class="date" scope="row"><a href="cards/2025-06-11.html">June 11</a></th>
+<td class="num">26,228</td>
+<td class="num positive">+7,686</td>
+<td class="num positive">+6,285</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="06" data-evidence="recurring_gap"
+data-time="4575.620879192709" data-weather="8838.544810104077" data-day="2025-06-17">
+<th class="date" scope="row"><a href="cards/2025-06-17.html">June 17</a></th>
+<td class="num">23,134</td>
+<td class="num positive">+4,576</td>
+<td class="num positive">+8,839</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="06" data-evidence="station_cue"
+data-time="1464.0996229275988" data-weather="5725.830881665281" data-day="2025-06-18">
+<th class="date" scope="row"><a href="cards/2025-06-18.html">June 18</a></th>
+<td class="num">20,035</td>
+<td class="num positive">+1,464</td>
+<td class="num positive">+5,726</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 45 mm 24-hour precipitation, 15.7 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="06" data-evidence="recurring_gap"
+data-time="2800.120816808201" data-weather="8997.01365097157" data-day="2025-06-27">
+<th class="date" scope="row"><a href="cards/2025-06-27.html">June 27</a></th>
+<td class="num">21,547</td>
+<td class="num positive">+2,800</td>
+<td class="num positive">+8,997</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">Rides exceeded the weather reference on 7 of 7 nearby Fridays. The large gap on June 27 fits that pattern. The reference may have underestimated late-spring and early-summer Friday activity.</p></td></tr><tr data-month="07" data-evidence="official_context"
+data-time="9392.054503540578" data-weather="6908.080385733592" data-day="2025-07-04">
+<th class="date" scope="row"><a href="cards/2025-07-04.html">July 4</a></th>
+<td class="num">25,677</td>
+<td class="num positive">+9,392</td>
+<td class="num positive">+6,908</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Independence Day events could have raised leisure travel even though both references account for the holiday. Street closures could also have shifted where trips started.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="5461.842935339017" data-weather="8128.796275843646" data-day="2025-07-10">
+<th class="date" scope="row"><a href="cards/2025-07-10.html">July 10</a></th>
+<td class="num">24,511</td>
+<td class="num positive">+5,462</td>
+<td class="num positive">+8,129</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="7280.578662775191" data-weather="7681.894290697426" data-day="2025-07-11">
+<th class="date" scope="row"><a href="cards/2025-07-11.html">July 11</a></th>
+<td class="num">26,006</td>
+<td class="num positive">+7,281</td>
+<td class="num positive">+7,682</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="6739.377615024372" data-weather="8104.527047493695" data-day="2025-07-15">
+<th class="date" scope="row"><a href="cards/2025-07-15.html">July 15</a></th>
+<td class="num">25,329</td>
+<td class="num positive">+6,739</td>
+<td class="num positive">+8,105</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="5869.119135712863" data-weather="8026.97592586105" data-day="2025-07-17">
+<th class="date" scope="row"><a href="cards/2025-07-17.html">July 17</a></th>
+<td class="num">25,035</td>
+<td class="num positive">+5,869</td>
+<td class="num positive">+8,027</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 7 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="6600.920811548163" data-weather="5206.731927046098" data-day="2025-07-22">
+<th class="date" scope="row"><a href="cards/2025-07-22.html">July 22</a></th>
+<td class="num">25,386</td>
+<td class="num positive">+6,601</td>
+<td class="num positive">+5,207</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="6906.58057068348" data-weather="6505.951686528271" data-day="2025-07-23">
+<th class="date" scope="row"><a href="cards/2025-07-23.html">July 23</a></th>
+<td class="num">25,739</td>
+<td class="num positive">+6,907</td>
+<td class="num positive">+6,506</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 7 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="07" data-evidence="recurring_gap"
+data-time="6530.169130696631" data-weather="7545.876174210996" data-day="2025-07-24">
+<th class="date" scope="row"><a href="cards/2025-07-24.html">July 24</a></th>
+<td class="num">25,923</td>
+<td class="num positive">+6,530</td>
+<td class="num positive">+7,546</td>
+<td><span class="tag recurring_gap">Recurring model gap</span><p class="hint">The weather reference was also too low on 8 of 8 nearby comparable weekdays. A persistent shift in demand or a seasonal reference error is plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="1761.4888454164793" data-weather="5745.751483802618" data-day="2025-08-01">
+<th class="date" scope="row"><a href="cards/2025-08-01.html">August 1</a></th>
+<td class="num">21,215</td>
+<td class="num positive">+1,761</td>
+<td class="num positive">+5,746</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="3582.39303713357" data-weather="2322.8317955785424" data-day="2025-08-02">
+<th class="date" scope="row"><a href="cards/2025-08-02.html">August 2</a></th>
+<td class="num">23,305</td>
+<td class="num positive">+3,582</td>
+<td class="num positive">+2,323</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="2674.155693265213" data-weather="1077.2855626733726" data-day="2025-08-03">
+<th class="date" scope="row"><a href="cards/2025-08-03.html">August 3</a></th>
+<td class="num">21,248</td>
+<td class="num positive">+2,674</td>
+<td class="num positive">+1,077</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="-3518.3868743956045" data-weather="-466.3962033716489" data-day="2025-08-13">
+<th class="date" scope="row"><a href="cards/2025-08-13.html">August 13</a></th>
+<td class="num">16,609</td>
+<td class="num negative">−3,518</td>
+<td class="num negative">−466</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="station_cue"
+data-time="-2168.354948337663" data-weather="-1198.5948687942982" data-day="2025-08-17">
+<th class="date" scope="row"><a href="cards/2025-08-17.html">August 17</a></th>
+<td class="num">17,505</td>
+<td class="num negative">−2,168</td>
+<td class="num negative">−1,199</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 18.8 m/s peak five-second wind. Those conditions are consistent with fewer rides, though one station cannot establish their effect across the system.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="-2973.037530216545" data-weather="1260.6394536614353" data-day="2025-08-18">
+<th class="date" scope="row"><a href="cards/2025-08-18.html">August 18</a></th>
+<td class="num">16,756</td>
+<td class="num negative">−2,973</td>
+<td class="num positive">+1,261</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="-1168.1684562573791" data-weather="3465.6067280992393" data-day="2025-08-19">
+<th class="date" scope="row"><a href="cards/2025-08-19.html">August 19</a></th>
+<td class="num">19,501</td>
+<td class="num negative">−1,168</td>
+<td class="num positive">+3,466</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="-747.4951002021044" data-weather="2659.9650465186387" data-day="2025-08-20">
+<th class="date" scope="row"><a href="cards/2025-08-20.html">August 20</a></th>
+<td class="num">20,032</td>
+<td class="num negative">−747</td>
+<td class="num positive">+2,660</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="unresolved"
+data-time="-1162.8929432689947" data-weather="3291.784662627586" data-day="2025-08-21">
+<th class="date" scope="row"><a href="cards/2025-08-21.html">August 21</a></th>
+<td class="num">20,240</td>
+<td class="num negative">−1,163</td>
+<td class="num positive">+3,292</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="08" data-evidence="official_context"
+data-time="-1205.5466645524211" data-weather="-2727.2529925090676" data-day="2025-08-30">
+<th class="date" scope="row"><a href="cards/2025-08-30.html">August 30</a></th>
+<td class="num">21,094</td>
+<td class="num negative">−1,206</td>
+<td class="num negative">−2,727</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">JazzFest could have changed waterfront trip activity, but the day was below both references. The program alone gives little reason to attribute the systemwide shortfall to the festival.</p></td></tr><tr data-month="09" data-evidence="unresolved"
+data-time="-1961.9251256172138" data-weather="-2590.1462746816796" data-day="2025-09-02">
+<th class="date" scope="row"><a href="cards/2025-09-02.html">September 2</a></th>
+<td class="num">20,309</td>
+<td class="num negative">−1,962</td>
+<td class="num negative">−2,590</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="09" data-evidence="station_cue"
+data-time="-3849.4519763441713" data-weather="-3297.27139405084" data-day="2025-09-07">
+<th class="date" scope="row"><a href="cards/2025-09-07.html">September 7</a></th>
+<td class="num">18,181</td>
+<td class="num negative">−3,849</td>
+<td class="num negative">−3,297</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 15.5 mm 24-hour precipitation. Those conditions are consistent with fewer rides, though one station cannot establish their effect across the system.</p></td></tr><tr data-month="09" data-evidence="unresolved"
+data-time="-5884.138736672845" data-weather="-1614.368198051081" data-day="2025-09-10">
+<th class="date" scope="row"><a href="cards/2025-09-10.html">September 10</a></th>
+<td class="num">17,235</td>
+<td class="num negative">−5,884</td>
+<td class="num negative">−1,614</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="09" data-evidence="station_cue"
+data-time="-9399.60171875393" data-weather="-5810.360426062369" data-day="2025-09-16">
+<th class="date" scope="row"><a href="cards/2025-09-16.html">September 16</a></th>
+<td class="num">14,121</td>
+<td class="num negative">−9,400</td>
+<td class="num negative">−5,810</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport reported 20.8 mm of precipitation. Rain is a plausible contributor to the day’s shortfall, which remained large even after the weather adjustment.</p></td></tr><tr data-month="09" data-evidence="unresolved"
+data-time="-4630.630078488823" data-weather="2370.887719681785" data-day="2025-09-17">
+<th class="date" scope="row"><a href="cards/2025-09-17.html">September 17</a></th>
+<td class="num">18,951</td>
+<td class="num negative">−4,631</td>
+<td class="num positive">+2,371</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="09" data-evidence="unresolved"
+data-time="-3228.6304542334" data-weather="-2913.571495771219" data-day="2025-09-23">
+<th class="date" scope="row"><a href="cards/2025-09-23.html">September 23</a></th>
+<td class="num">20,538</td>
+<td class="num negative">−3,229</td>
+<td class="num negative">−2,914</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="09" data-evidence="unresolved"
+data-time="-5571.200784738023" data-weather="-2506.5296103287983" data-day="2025-09-25">
+<th class="date" scope="row"><a href="cards/2025-09-25.html">September 25</a></th>
+<td class="num">18,751</td>
+<td class="num negative">−5,571</td>
+<td class="num negative">−2,507</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="09" data-evidence="official_context"
+data-time="-7103.51257210724" data-weather="-5882.137089470722" data-day="2025-09-27">
+<th class="date" scope="row"><a href="cards/2025-09-27.html">September 27</a></th>
+<td class="num">17,098</td>
+<td class="num negative">−7,104</td>
+<td class="num negative">−5,882</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Fiesta DC street closures give a concrete place to look for redirected trips. The planned restrictions cover part of downtown, so they leave the broader shortfall unresolved.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-3544.738247150359" data-weather="-2418.4580330454082" data-day="2025-10-10">
+<th class="date" scope="row"><a href="cards/2025-10-10.html">October 10</a></th>
+<td class="num">19,966</td>
+<td class="num negative">−3,545</td>
+<td class="num negative">−2,418</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Street closures for Saturday’s festival began Friday evening. Their timing makes them useful for investigating late rides, with limited value for explaining the full-day shortfall.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-4109.334112439748" data-weather="-1730.7323244198851" data-day="2025-10-11">
+<th class="date" scope="row"><a href="cards/2025-10-11.html">October 11</a></th>
+<td class="num">19,538</td>
+<td class="num negative">−4,109</td>
+<td class="num negative">−1,731</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">A downtown festival and street closures could have redistributed trips. The systemwide shortfall could also reflect the broader set of below-reference days in October.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-7395.668127339428" data-weather="-2215.4180752779976" data-day="2025-10-12">
+<th class="date" scope="row"><a href="cards/2025-10-12.html">October 12</a></th>
+<td class="num">14,963</td>
+<td class="num negative">−7,396</td>
+<td class="num negative">−2,215</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Army Ten-Miler and the start of Smithsonian closures changed access and visitor activity on the same Sunday. Their effects could run in different directions. Airport gusts provide additional travel context.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-6390.3191469751655" data-weather="-316.73441143413584" data-day="2025-10-13">
+<th class="date" scope="row"><a href="cards/2025-10-13.html">October 13</a></th>
+<td class="num">13,427</td>
+<td class="num negative">−6,390</td>
+<td class="num negative">−317</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Smithsonian closure reduced access to several major visitor destinations. It could have lowered riding near those sites during a period of repeated shortfalls.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-4830.49779969966" data-weather="-4878.536099968704" data-day="2025-10-20">
+<th class="date" scope="row"><a href="cards/2025-10-20.html">October 20</a></th>
+<td class="num">16,677</td>
+<td class="num negative">−4,830</td>
+<td class="num negative">−4,879</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Smithsonian closure reduced access to several major visitor destinations. It could have lowered riding near those sites during a period of repeated shortfalls.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-1388.9911766798796" data-weather="-2742.1125910770133" data-day="2025-10-22">
+<th class="date" scope="row"><a href="cards/2025-10-22.html">October 22</a></th>
+<td class="num">20,717</td>
+<td class="num negative">−1,389</td>
+<td class="num negative">−2,742</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Smithsonian closure reduced access to several major visitor destinations. It could have lowered riding near those sites during a period of repeated shortfalls.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-1802.3018442813554" data-weather="-2082.9929266823565" data-day="2025-10-23">
+<th class="date" scope="row"><a href="cards/2025-10-23.html">October 23</a></th>
+<td class="num">20,690</td>
+<td class="num negative">−1,802</td>
+<td class="num negative">−2,083</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Smithsonian closure reduced access to several major visitor destinations. It could have lowered riding near those sites during a period of repeated shortfalls.</p></td></tr><tr data-month="10" data-evidence="official_context"
+data-time="-4165.477840685715" data-weather="-1969.9671727076093" data-day="2025-10-30">
+<th class="date" scope="row"><a href="cards/2025-10-30.html">October 30</a></th>
+<td class="num">17,238</td>
+<td class="num negative">−4,165</td>
+<td class="num negative">−1,970</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The Smithsonian closure reduced access to several major visitor destinations. It could have lowered riding near those sites during a period of repeated shortfalls.</p></td></tr><tr data-month="11" data-evidence="unresolved"
+data-time="-2741.9481922731175" data-weather="-4893.074766463091" data-day="2025-11-16">
+<th class="date" scope="row"><a href="cards/2025-11-16.html">November 16</a></th>
+<td class="num">14,280</td>
+<td class="num negative">−2,742</td>
+<td class="num negative">−4,893</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="11" data-evidence="unresolved"
+data-time="-5336.927943180228" data-weather="-4522.452223055005" data-day="2025-11-25">
+<th class="date" scope="row"><a href="cards/2025-11-25.html">November 25</a></th>
+<td class="num">10,954</td>
+<td class="num negative">−5,337</td>
+<td class="num negative">−4,522</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="11" data-evidence="official_context"
+data-time="-9011.674970655884" data-weather="-8253.894135908711" data-day="2025-11-27">
+<th class="date" scope="row"><a href="cards/2025-11-27.html">November 27</a></th>
+<td class="num">5,060</td>
+<td class="num negative">−9,012</td>
+<td class="num negative">−8,254</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Thanksgiving rail and bus schedule changes corroborate an unusual travel day. Both models already include a holiday flag, yet the shortfall suggests a generic holiday adjustment may miss Thanksgiving’s travel pattern.</p></td></tr><tr data-month="11" data-evidence="station_cue"
+data-time="-10186.015344847518" data-weather="-7567.378201414278" data-day="2025-11-28">
+<th class="date" scope="row"><a href="cards/2025-11-28.html">November 28</a></th>
+<td class="num">5,805</td>
+<td class="num negative">−10,186</td>
+<td class="num negative">−7,567</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 17.9 m/s peak five-second wind. Those conditions are consistent with fewer rides, though one station cannot establish their effect across the system.</p></td></tr><tr data-month="11" data-evidence="unresolved"
+data-time="-8165.207645446781" data-weather="-7273.053840273387" data-day="2025-11-29">
+<th class="date" scope="row"><a href="cards/2025-11-29.html">November 29</a></th>
+<td class="num">7,871</td>
+<td class="num negative">−8,165</td>
+<td class="num negative">−7,273</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="11" data-evidence="station_cue"
+data-time="-8876.033320389346" data-weather="-4290.687350425869" data-day="2025-11-30">
+<th class="date" scope="row"><a href="cards/2025-11-30.html">November 30</a></th>
+<td class="num">5,786</td>
+<td class="num negative">−8,876</td>
+<td class="num negative">−4,291</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 16.1 m/s peak five-second wind. Those conditions are consistent with fewer rides, though one station cannot establish their effect across the system.</p></td></tr><tr data-month="12" data-evidence="station_cue"
+data-time="-6815.512603651025" data-weather="-1886.0745443957367" data-day="2025-12-02">
+<th class="date" scope="row"><a href="cards/2025-12-02.html">December 2</a></th>
+<td class="num">8,324</td>
+<td class="num negative">−6,816</td>
+<td class="num negative">−1,886</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 21.8 mm of precipitation and a strong peak gust. Wet, windy conditions are consistent with the day’s shortfall, which was smaller against the weather reference.</p></td></tr><tr data-month="12" data-evidence="storm_record"
+data-time="-6587.16842154342" data-weather="208.12615953441855" data-day="2025-12-05">
+<th class="date" scope="row"><a href="cards/2025-12-05.html">December 5</a></th>
+<td class="num">8,268</td>
+<td class="num negative">−6,587</td>
+<td class="num positive">+208</td>
+<td><span class="tag storm_record">DC storm record</span><p class="hint">Morning snowfall is consistent with the sharp shortfall against the time-only reference. Once weather is included, the observed count is within about 210 rides of the reference.</p></td></tr><tr data-month="12" data-evidence="unresolved"
+data-time="-2374.5653412353167" data-weather="5170.973978099448" data-day="2025-12-07">
+<th class="date" scope="row"><a href="cards/2025-12-07.html">December 7</a></th>
+<td class="num">11,162</td>
+<td class="num negative">−2,375</td>
+<td class="num positive">+5,171</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were above the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr><tr data-month="12" data-evidence="station_cue"
+data-time="-6886.423666606512" data-weather="1314.0813196470372" data-day="2025-12-14">
+<th class="date" scope="row"><a href="cards/2025-12-14.html">December 14</a></th>
+<td class="num">5,561</td>
+<td class="num negative">−6,886</td>
+<td class="num positive">+1,314</td>
+<td><span class="tag station_cue">Notable weather observation</span><p class="hint">The airport recorded 10 mm snowfall, 20.1 m/s peak five-second wind. Those conditions could have made some trips harder, while the observed total exceeded the weather reference. They do not yet explain the surplus.</p></td></tr><tr data-month="12" data-evidence="official_context"
+data-time="-5675.69011819242" data-weather="-8842.6471097984" data-day="2025-12-24">
+<th class="date" scope="row"><a href="cards/2025-12-24.html">December 24</a></th>
+<td class="num">6,092</td>
+<td class="num negative">−5,676</td>
+<td class="num negative">−8,843</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Federal offices were directed to close on Christmas Eve. The date was unmarked in the model’s holiday flag, so fewer work trips are a plausible contributor to the shortfall.</p></td></tr><tr data-month="12" data-evidence="official_context"
+data-time="-6230.487216290749" data-weather="-8639.529268172257" data-day="2025-12-25">
+<th class="date" scope="row"><a href="cards/2025-12-25.html">December 25</a></th>
+<td class="num">3,495</td>
+<td class="num negative">−6,230</td>
+<td class="num negative">−8,640</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">Metro’s reduced Christmas Day schedule corroborates an unusual travel day. The references already include Christmas in their holiday flag, yet both substantially overshoot.</p></td></tr><tr data-month="12" data-evidence="official_context"
+data-time="-7484.585478782519" data-weather="-6250.856190760707" data-day="2025-12-26">
+<th class="date" scope="row"><a href="cards/2025-12-26.html">December 26</a></th>
+<td class="num">4,181</td>
+<td class="num negative">−7,485</td>
+<td class="num negative">−6,251</td>
+<td><span class="tag official_context">Official event or travel context</span><p class="hint">The federal office closure extended to Friday, a day treated as a non-holiday in the model. A smaller commute is a plausible reason why both references overshoot.</p></td></tr><tr data-month="12" data-evidence="unresolved"
+data-time="-6427.535667681914" data-weather="-5313.0505770318505" data-day="2025-12-27">
+<th class="date" scope="row"><a href="cards/2025-12-27.html">December 27</a></th>
+<td class="num">5,304</td>
+<td class="num negative">−6,428</td>
+<td class="num negative">−5,313</td>
+<td><span class="tag unresolved">Unresolved</span><p class="hint">Rides were below the weather reference. The checks here do not identify a strong lead for this gap. Day-to-day variation, untracked local conditions and reference-model error remain plausible.</p></td></tr></tbody></table></div></section>
+<footer><a href="method.html">Coverage, source data and interpretation</a></footer>
+<script>
+const month = document.querySelector('#month');
+const evidence = document.querySelector('#evidence');
+const sort = document.querySelector('#sort');
+const table = document.querySelector('#cases-body');
+const rows = Array.from(table.rows);
+function update() {
+  const key = sort.value;
+  const ordered = [...rows].sort((a, b) => {
+    const byDate = a.dataset.day.localeCompare(b.dataset.day);
+    if (key === 'day') return byDate;
+    return Math.abs(b.dataset[key]) - Math.abs(a.dataset[key]) || byDate;
+  });
+  let count = 0;
+  for (const row of ordered) {
+    row.hidden = Boolean((month.value && row.dataset.month !== month.value) ||
+                         (evidence.value && row.dataset.evidence !== evidence.value));
+    if (!row.hidden) count += 1;
+    table.append(row);
+  }
+  document.querySelector('#count').textContent = count
+    ? count + (count === 1 ? ' case shown' : ' cases shown')
+    : 'No cases match these filters.';
+}
+for (const control of [month, evidence, sort]) control.addEventListener('change', update);
+update();
+</script></main></body></html>

@@ -1,0 +1,31 @@
+:root {
+  --ink: #1c2830;
+  --muted: #4c5c64;
+  --paper: #f6f8fb;
+  --rule: #d9e0e8;
+  --blue: #17577c;
+  --rust: #954634;
+  --soft: #edf2f7;
+  --mark: #e6f3f2;
+  --finding-edge: #9275ad;
+}
+header { border-top-color: #18354c; }
+h1 { color: #18354c; }
+.dashboard-back { margin-bottom: 10px; }
+.stat dd { font-variant-numeric: lining-nums tabular-nums; }
+.stat:nth-child(2) dd { color: #704c90; }
+.stat:nth-child(3) dd { color: #985c12; }
+.tag.storm_record { background: #eaf3fb; border-color: #95bad3; color: #245b80; }
+.tag.official_context { background: #fbf0e1; border-color: #d6aa71; color: #804c17; }
+.tag.station_cue { background: #e8f4ef; border-color: #83b8a6; color: #176354; }
+.tag.recurring_gap { background: #f1ecf7; border-color: #b39ac4; color: #6b487e; }
+header:has(.storm_record) ~ .note { --soft: #eaf3fb; --finding-edge: #79a9c8; }
+header:has(.official_context) ~ .note { --soft: #fbf0e1; --finding-edge: #cb9252; }
+header:has(.station_cue) ~ .note { --soft: #e8f4ef; --finding-edge: #68a997; }
+header:has(.recurring_gap) ~ .note { --soft: #f1ecf7; --finding-edge: #a182b6; }
+.note { border-left-color: var(--finding-edge); }
+.weekgrid a.positive { background: color-mix(in srgb,#288b7b var(--intensity),var(--paper)); }
+.weekgrid a.negative { background: color-mix(in srgb,#b96650 var(--intensity),var(--paper)); }
+.positive { color: #09685f; }
+.negative { color: #954634; }
+.chosen, tbody tr:hover { background: var(--mark); }

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>March 15, 2025 | Capital Bikeshare investigation</title><style>
+:root{color-scheme:light;--ink:#20272d;--muted:#4d5b64;--paper:#fcfbf7;--rule:#cbd0cb;
+--blue:#215473;--rust:#8b4725;--soft:#ecf0ed;--mark:#f1eee2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);
+font:16px/1.52 'Segoe UI',system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 28px 48px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.16;margin:0 0 .5em}h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:500}
+h2{font-size:1.52rem}h3{font-size:1.13rem}p{margin:0 0 .75em}header{border-top:5px solid var(--ink);padding-top:14px}
+nav,.small{font-size:.86rem}p.small{color:var(--muted)}a{color:var(--blue);text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}a:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-bottom:24px}nav div{display:flex;gap:16px}
+.kicker{text-transform:uppercase;letter-spacing:.09em;font-size:.77rem;font-weight:650;color:var(--muted);margin-bottom:7px}
+.lede{max-width:72ch;color:var(--muted);font-size:1.02rem}.statline{display:grid;grid-template-columns:repeat(4,1fr);
+border-block:1px solid var(--rule);margin:24px 0 28px}.stat{padding:12px 14px;border-right:1px solid var(--rule)}
+.stat:first-child{padding-left:0}.stat:last-child{border-right:0}.stat dt{font-size:.84rem;color:var(--muted)}
+.stat dd{margin:0;font:1.75rem/1.25 Georgia,serif;font-variant-numeric:tabular-nums}.stat dd small{font:500 .83rem 'Segoe UI',sans-serif}
+section{margin:25px 0}article{padding:18px 0;border-top:1px solid var(--rule)}.note{padding:16px 18px;background:var(--soft);border-left:4px solid var(--blue)}
+.tag{display:inline-block;border:1px solid var(--rule);padding:2px 7px;font-size:.78rem;white-space:normal;line-height:1.5}
+.tag.storm_record,.tag.official_context{border-color:#8fa7ad;background:#edf3f3}.tag.station_cue{background:#f2efe2}
+.tag.recurring_gap{border-color:#a8a7bf;background:#eeedf4}.tag.unresolved{background:#f0eeea;color:#49463f}
+.hint{margin-top:6px;color:var(--muted);font-size:.85rem}.finding{font-size:1.09rem;max-width:76ch}.finding:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:28px;align-items:start}.grid section{margin-top:3px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;margin:16px 0 8px;align-items:flex-end}.filters label{font-size:.84rem;font-weight:600}
+select{display:block;font:inherit;font-size:.94rem;color:var(--ink);border:1px solid var(--rule);border-radius:0;background:#fff;margin-top:5px;padding:7px 9px;max-width:100%}
+.scroll{overflow:auto}.scroll:focus-visible{outline:2px solid var(--blue)}table{border-collapse:collapse;width:100%;font-size:.9rem}
+caption{text-align:left;font-size:.82rem;color:var(--muted);padding:3px 0 8px}th{text-align:left;color:var(--muted);font-size:.8rem;font-weight:650}
+th,td{padding:9px 11px;border-bottom:1px solid var(--rule);vertical-align:top}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover,.chosen{background:#eef2ee}.date{white-space:nowrap}.detail{margin-top:3px;display:inline-block;font-size:.8rem}
+.positive{color:var(--blue)}.negative{color:var(--rust)}.near{color:var(--muted)}
+.calgrid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:14px 21px}
+.month{border-top:1px solid var(--rule);padding-top:7px}.month h3{margin-bottom:7px}
+.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:.78rem;text-align:center}
+.weekgrid span,.weekgrid a{padding:2px 0}.weekgrid .weekday{font-weight:700;font-size:.66rem;color:var(--muted)}
+.weekgrid .ordinary{color:#616b6f}.weekgrid a{font-weight:700;text-underline-offset:.12em;min-width:0}
+.weekgrid a.positive{background:color-mix(in srgb,var(--blue) var(--intensity),var(--paper))}
+.weekgrid a.negative{background:color-mix(in srgb,var(--rust) var(--intensity),var(--paper))}
+.weekgrid a.near{background:#e8ece6}
+blockquote{border-left:2px solid var(--rule);padding-left:11px;margin:8px 0;color:var(--muted);overflow-wrap:anywhere}
+.source-list{list-style:none;padding:0;margin:0}.source-list li{border-top:1px solid var(--rule);padding:11px 0}
+.source-list h3{font-family:inherit;font-size:.92rem;font-weight:650;margin:0 0 5px}.source-list p{margin-bottom:5px}
+.source-list .small{color:var(--muted);overflow-wrap:anywhere}.metrics{margin:0}.metrics div{display:flex;justify-content:space-between;gap:12px;
+padding:5px 0;border-bottom:1px solid var(--rule);font-size:.91rem}.metrics dt{color:var(--muted)}.metrics dd{margin:0;text-align:right}
+summary{cursor:pointer;font-weight:650;font-size:.93rem;margin:12px 0}footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font-size:.85rem}
+@media(max-width:750px){.calgrid{grid-template-columns:repeat(3,minmax(100px,1fr))}.grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:490px){main{padding:22px 14px 32px}.statline{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}
+.stat:nth-child(n+3){border-top:1px solid var(--rule)}.stat:nth-child(3){padding-left:0}
+.calgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel-results table{min-width:660px}}
+</style><link rel="stylesheet" href="../../investigation-theme.css"></head><body><main><nav class="dashboard-back" aria-label="Main dashboard"><a href="../../index.html#review?date=2025-03-15">Main dashboard</a></nav><header><nav aria-label="Case navigation"><a href="../index.html">Investigation panel</a><div><a href="2025-02-28.html">Previous case</a><a href="2025-03-19.html">Next case</a></div></nav>
+<p class="kicker">Capital Bikeshare · Daily investigation</p><h1>March 15, 2025</h1><span class="tag official_context">Official event or travel context</span></header>
+<dl class="statline"><div class="stat"><dt>Recorded ride starts</dt><dd>21,181</dd></div><div class="stat"><dt>Time-only reference</dt><dd>13,870</dd></div><div class="stat"><dt>Time + weather reference</dt><dd>13,162</dd></div><div class="stat"><dt>Gap after adding weather</dt><dd><span class="positive">+8,019</span></dd></div></dl>
+<section class="note"><h2>Brief finding</h2><p class="finding">A half marathon and 5K brought a plausible source of concentrated morning travel. The size of the systemwide surplus calls for a comparison beyond the race area.</p></section>
+<div class="grid">
+<div>
+<section><h2>How the references compare</h2><p>The observed count is 7,311 rides above the time-only reference and is 8,019 rides above the weather reference. The absolute gap grows by 708 rides after adding weather.</p><div class="scroll"><table><caption>Gap = observed minus reference, in rides.</caption>
+<thead><tr><th scope="col">Date</th><th scope="col" class="num">Rides</th><th scope="col" class="num">Time gap</th>
+<th scope="col" class="num">Weather gap</th></tr></thead><tbody><tr class="">
+<th scope="row">March 14</th>
+<td class="num">19,136</td>
+<td class="num positive">+5,619</td>
+<td class="num positive">+6,829</td></tr><tr class="chosen">
+<th scope="row">March 15 (selected)</th>
+<td class="num">21,181</td>
+<td class="num positive">+7,311</td>
+<td class="num positive">+8,019</td></tr><tr class="">
+<th scope="row">March 16</th>
+<td class="num">16,525</td>
+<td class="num positive">+3,723</td>
+<td class="num positive">+3,741</td></tr></tbody></table></div></section>
+<section><h2>Source evidence</h2><ul class="source-list"><li>
+<h3><a href="https://mpdc.dc.gov/release/traffic-advisory-2025-rock-%E2%80%98n%E2%80%99-roll-half-marathon-and-5k">Rock ’n’ Roll race traffic advisory</a></h3>
+<p class="small">Official advisory · Metropolitan Police Department · March 15 · Race route in Washington, DC</p>
+<p>Police announced route closures and parking restrictions for the race.</p></li></ul></section>
+<section><h2>What would test this?</h2><p>Compare starts near the race route before and after the event with starts farther away.</p></section>
+</div>
+<aside>
+<section><h2>Nearby comparable weekdays</h2><p>7 of 8 comparable weekdays were on the same side of the weather reference. Their median weather gap was +4,119 rides.</p>
+<p class="small">Same weekday and federal holiday flag, within four weeks on either side of the date.</p></section>
+<section><h2>Airport weather observations</h2>
+<p class="small">Reagan National Airport · <a href="../sources/ghcn_dca_2025.csv">NOAA GHCN-Daily extract</a></p>
+<dl class="metrics"><div><dt>Precipitation</dt><dd>0 mm</dd></div><div><dt>New snow</dt><dd>0 mm</dd></div><div><dt>Snow depth</dt><dd>0 mm</dd></div><div><dt>Peak five-second wind</dt><dd>8.1 m/s</dd></div></dl>
+<details><summary>Weather inputs used in the model</summary><dl class="metrics"><div><dt>Mean temperature</dt><dd>11.1 °C</dd></div><div><dt>Mean relative humidity</dt><dd>77.2 %</dd></div><div><dt>Mean wind speed</dt><dd>3.5 m/s</dd></div></dl></details></section>
+<section><details><summary>Why this date was selected</summary><ul><li>Monthly absolute gap rank 3 · Time + weather</li></ul></details></section>
+</aside></div>
+<footer>Daily systemwide ride starts · 2024 training and 2025 evaluation · <a href="../method.html">Sources and method</a></footer></main></body></html>
